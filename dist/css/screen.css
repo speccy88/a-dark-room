@@ -1,0 +1,226 @@
+/* Responsive screen and touch controls. MPL 2.0. */
+@font-face{font-family:"EB Garamond";src:url(../fonts/EBGaramond.woff2) format("woff2");font-style:normal;font-weight:400 800;font-display:swap}
+:root{--paper:#faf9f6;--ink:#201f1d;--muted:#67655f;--rule:#c4c2ba;--wash:#efeee9;--font:"EB Garamond",Georgia,serif;color-scheme:light}
+:root.dark{--paper:#171918;--ink:#ecebe3;--muted:#b5b6b2;--rule:#535450;--wash:#2a2c29;color-scheme:dark}
+html,body{height:auto;min-height:100%;background:var(--paper);color:var(--ink)}
+body,div.tooltip,button,input,select,textarea{font:400 1.17rem/1.36 var(--font)}
+body{position:relative;min-height:100svh;isolation:isolate;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input,select,textarea{color:inherit;accent-color:var(--ink)}
+button,[role=button],input,select,.upBtn,.dnBtn,.upManyBtn,.dnManyBtn{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{border:0;background:none;padding:0}
+a{color:inherit;text-underline-offset:.18em}
+svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;width:23px;height:23px;flex:none;pointer-events:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+::selection{background:#c9c3b8;color:black}
+#tools{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + clamp(12px,2.6vh,32px)) max(4vw,env(safe-area-inset-right),16px) 0 max(4vw,env(safe-area-inset-left),16px);position:relative;z-index:4}
+#tools button,#dismiss{display:flex;justify-content:center;align-items:center;min-width:44px;min-height:44px;border-radius:6px;gap:10px}
+#tools .actions{display:flex;gap:clamp(2px,1vw,12px)}
+#tools #journal{font-size:1.21rem;letter-spacing:.01em;padding:0 8px}
+#journal svg{width:24px;height:24px}
+#tools button:hover,#dismiss:hover{background:var(--wash)}
+#tools button[aria-pressed=true] .off,#tools button[aria-pressed=false] .on{display:none}
+div#saveNotify{pointer-events:none;top:6px;left:50%;right:auto;transform:translateX(-50%);font-size:1rem;background:var(--paper);color:var(--ink)}
+div#saveNotify.warning{opacity:1;z-index:3}
+#landscape{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;mix-blend-mode:multiply;mask-image:linear-gradient(transparent 5%,black 30%)}
+#print{position:absolute;bottom:0;left:50%;width:max(100%,112svh);height:clamp(40svh,35.7vw,66svh);transform:translateX(-50%);background:url(../img/forest.png) center bottom / 100% 100% no-repeat;mask-image:linear-gradient(transparent,black 15%)}
+#print i{position:absolute;left:58.88%;top:76.4%;width:1.45%;height:4.45%;background:#ffbf66;box-shadow:0 0 10px 3px #fca447,0 0 28px 10px #ffb76077;opacity:0;transition:opacity 1.8s}
+body[data-fire="1"] #print i{opacity:.28}
+body[data-fire="2"] #print i{opacity:.64}
+body[data-fire="3"] #print i,body[data-fire="4"] #print i{opacity:1}
+.dark #landscape{mix-blend-mode:screen}
+.dark #print{filter:invert(1) brightness(.64)}
+.dark #print i{filter:invert(1) brightness(1.3)}
+body.plain #landscape,body:is([data-view=world],[data-view=space]) #landscape{display:none}
+body:not(.opening) #landscape{position:fixed;opacity:.26;mask-image:linear-gradient(transparent 60%,black 100%)}
+/* Locations */
+div#wrapper{position:relative;display:grid;width:min(1160px,92%);gap:20px clamp(20px,3.4vw,54px);padding:3svh 0 10svh;grid-template-columns:minmax(185px,1fr) minmax(300px,2fr) minmax(185px,1fr);align-items:start;box-sizing:border-box}
+div#content,div#outerSlider,div#outerSlider>div#main,div#locationSlider{display:contents}
+div#header{display:flex;grid-column:1/-1;height:auto;align-items:center;justify-content:center;gap:4px clamp(16px,3vw,42px);padding-bottom:10px;border-bottom:1px solid var(--rule);margin:0 0 14px;flex-wrap:wrap}
+div#header .headerButton{float:none;margin:0;border:none;padding:6px 0;min-height:32px;text-decoration:none;font-size:clamp(1.25rem,2vw,1.72rem);line-height:1.2;color:var(--muted);position:relative}
+div#header .headerButton:is(.selected,:hover){color:var(--ink)}
+div#header .headerButton.selected:before{content:"";height:1px;position:absolute;inset:auto 0 1px;background:currentColor}
+#locationSlider>div.location,div#outerSlider>div:is(#worldPanel,#spacePanel){display:none}
+div#locationSlider>div.current{display:flex;grid-column:2;grid-row:2;position:relative;width:auto;float:none;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-start;min-width:0}
+div#notifications{position:relative;grid-column:1;grid-row:2;left:auto;top:auto;width:auto;height:auto;max-height:66svh;overflow:hidden;font-size:1.21rem;line-height:1.38;mask-image:linear-gradient(black 0%,black 78%,transparent)}
+div#notifications .notification{margin-bottom:.75em;text-wrap:pretty}
+div#notifications .notification:first-child{color:var(--ink)}
+div#notifications .notification:not(:first-child){color:var(--muted)}
+#notifyGradient{display:none}
+div#storesContainer{position:static;grid-column:3;grid-row:2;min-width:0}
+div:is(#buildBtns,#craftBtns,#buyBtns,#fabricateButtons){position:static;flex:1 0 128px;min-width:0;max-width:190px;margin-top:14px}
+#roomPanel:has(#buildBtns,#buyBtns,#craftBtns):before{content:"";width:100%;order:-1;height:0}
+#roomPanel>div.button{order:-2}
+div:is(#outfitting,#stores,#weapons,#perks,#village,#blueprints){position:relative;inset:auto;box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--rule);padding:15px 16px;margin:8px 0 24px;background:var(--paper);font-size:1.13rem;line-height:1.4}
+div:is(#outfitting,#stores,#weapons,#perks,#village,#blueprints):before,#bagspace,div#population{left:10px;top:-.82em;padding:0 5px;background:var(--paper);font-weight:500}
+#bagspace,div#population{left:auto}
+body[data-view=outside] #weapons,body[data-view=ship] #weapons{display:none}
+#pathScroller,div#workers{box-sizing:border-box;position:relative;width:100%!important;max-width:450px;max-height:none;inset:auto;overflow:visible;padding:0}
+div#village,div#perks{max-width:450px;order:3}
+div#blueprints{max-width:230px}
+#outsidePanel #workers{margin-top:10px}
+#shipPanel.current{flex-direction:column;align-items:center}
+#shipPanel div:is(#hullRow,#engineRow){width:160px!important;margin:0}
+#workers .workerRow,#outfitting .outfitRow{display:flex;align-items:center;flex-wrap:wrap;margin:3px 0;min-height:36px;gap:4px}
+:is(.workerRow,.outfitRow)>.row_val{display:flex;gap:4px;align-items:center;margin-left:auto;padding:0!important}
+:is(.workerRow,.outfitRow)>.row_val>span{order:3;min-width:25px;text-align:center}
+:is(.workerRow,.outfitRow) .row_val>div{position:static;inset:auto;min-width:37px;height:39px;display:grid;place-items:center;border:1px solid var(--rule);box-sizing:border-box;line-height:1}
+.row_val .dnManyBtn{order:1}.row_val .dnBtn{order:2}.row_val .upBtn{order:4}.row_val .upManyBtn{order:5}
+.row_val div.disabled{opacity:.4}
+.row_val div[class$=Btn]:before,.row_val div[class*=Btn]:after{position:static;display:block;border:none;margin:0;width:auto;height:auto}
+.row_val div.dnManyBtn:after{content:"−10"}
+.row_val div.dnBtn:after{content:"−"}
+.row_val div.upBtn:after{content:"+"}
+.row_val div.upManyBtn:after{content:"+10"}
+.row_val div[class*=Btn]:before{display:none}
+div.storeRow{display:flow-root}
+div.storeRow>.row_val{font-variant-numeric:tabular-nums}
+div.button,#panel .choices button,#directions button{box-sizing:border-box;position:relative;isolation:isolate;width:auto!important;max-width:100%;min-height:44px;padding:10px 15px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);line-height:1.2;overflow-wrap:anywhere;text-decoration:none;transition:background .15s,color .15s}
+div.button{margin:0 auto 8px;min-width:min(116px,100%)}
+div.button.disabled,div.button.disabled:hover{border-color:var(--rule);color:var(--muted);background:var(--paper)}
+div.button div.cooldown{background:var(--wash);pointer-events:none}
+#roomPanel>div.button,#outsidePanel>div.button,#embarkButton,#liftoffButton{margin:0;min-width:156px}
+#roomPanel>div.button svg{width:20px;height:22px;vertical-align:-4px;margin-right:9px}
+#embarkButton{margin:auto}
+div.button:is(#lightButton,#stokeButton):not(.disabled){background:var(--ink);color:var(--paper)}
+div.tooltip{background:var(--paper);border-color:var(--rule);color:var(--ink);line-height:1.25;font-size:1rem;box-shadow:0 4px 14px #0001;pointer-events:none;min-width:128px;text-align:left;padding:8px;box-sizing:border-box}
+div.tooltip.bottom{top:100%}
+div.tooltip.top{bottom:100%}
+div.tooltip:after{content:"";display:block;clear:both}
+div.button:focus-visible:not(.free)>.tooltip{display:block}
+@media(hover:hover){
+  div.button:not(.disabled):hover,#panel .choices button:hover,#directions button:hover{background:var(--ink);color:var(--paper)}
+  div.button:is(#lightButton,#stokeButton):not(.disabled):hover{background:var(--paper);color:var(--ink)}
+}
+@media(hover:none){
+  div.button:not(.free) div.tooltip,#event .button.disabled:hover>div.tooltip{display:flow-root!important;position:static;min-width:0;width:100%!important;padding:5px 0 0;border:0;background:none;box-shadow:none;color:inherit;font-size:.95rem;opacity:.83}
+  div.button.disabled:not(.free) div.tooltip{display:flow-root!important}
+  .tooltip{pointer-events:none}
+  .outfitRow>.tooltip,.workerRow>.tooltip{width:auto!important;top:100%}
+}
+/* The first room */
+body.opening div#wrapper{width:min(94%,715px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(32px,calc(22svh - 66px),220px) 0 30svh;gap:0}
+.opening div#header{border:0;margin:0 0 clamp(18px,3.1vh,38px);padding:0;display:block;width:100%}
+.opening div#header .headerButton{font-size:clamp(3.05rem,5.35vw,5.7rem);font-weight:450;line-height:1.07;letter-spacing:-.025em;cursor:default;padding:0;text-wrap:balance}
+.opening div#header .headerButton.selected:before{display:none}
+.opening div#header:after{content:"";display:block;margin:clamp(15px,2.4vh,28px) auto 0;width:175px;height:9px;background:linear-gradient(90deg,transparent,#817d72) left center / 44% 1px no-repeat,linear-gradient(90deg,#817d72,transparent) right center / 44% 1px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M5 0 10 5 5 10 0 5Z' fill='%23756f64'/%3E%3C/svg%3E") center / 9px 9px no-repeat}
+.opening div#notifications{order:1;max-height:clamp(80px,15svh,152px);width:min(95%,530px);font-size:clamp(1.35rem,1.7vw,1.65rem);line-height:1.46;margin-bottom:clamp(24px,4.4svh,48px);mask-image:none}
+.opening div#notifications:has(.notification:nth-child(3)){mask-image:linear-gradient(black 68%,transparent);font-size:clamp(1.22rem,1.5vw,1.46rem)}
+.opening div#notifications .notification{margin:0;text-wrap:balance}
+.opening div#locationSlider>.current{order:2}
+.opening div#roomPanel>div.button{min-width:194px;padding:14px 29px 15px;font-size:1.38rem;letter-spacing:.015em}
+.opening #roomPanel>div.button svg{width:22px;height:24px;vertical-align:-4px;margin-right:12px}
+.opening div#storesContainer:empty{display:none}
+.opening div#storesContainer{order:3;margin-top:25px}
+.opening #header .headerButton{pointer-events:none}
+#directions{display:none}
+/* Dialogs */
+body:has(.eventPanel,dialog[open]){overflow:hidden}
+dialog#panel,div.eventPanel{background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:clamp(18px,4.8vw,32px);box-sizing:border-box;width:min(455px,92vw)!important;max-height:88dvh;margin:auto;box-shadow:0 10px 45px #0001;overscroll-behavior:contain}
+dialog#panel[open]{display:flex;flex-direction:column}
+#panelBody{overflow:auto;overscroll-behavior:contain;padding:4px;overflow-wrap:anywhere}
+#panelBody p{margin:0 0 1em}
+#panelBody p+p{border-top:1px solid var(--rule);padding-top:1em}
+#panelBody p:last-child{margin-bottom:0}
+dialog::backdrop{background:#24252155;backdrop-filter:blur(3px)}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px 3px}
+#panelName{margin:0;font-size:2rem;font-weight:500}
+#panel .option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--rule);min-height:52px;padding:6px 0;box-sizing:border-box;text-align:left;cursor:pointer}
+#panel button.option:hover{text-decoration:underline;text-underline-offset:4px}
+#panel footer{margin-top:20px;text-align:center;font-size:1rem;color:var(--muted);line-height:1.6}
+#panel select{max-width:65%;font:inherit;appearance:none;border:1px solid var(--rule);padding:5px 30px 5px 10px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888680' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center no-repeat}
+#panel input[type=checkbox]{width:21px;height:21px}
+#panel input[type=file]{max-width:100%;margin-bottom:14px;font-size:1rem}
+#panel textarea{font:1rem/1.4 monospace;padding:8px;resize:vertical;box-sizing:border-box;width:100%;height:105px;margin-bottom:12px;border:1px solid var(--rule)}
+#panel .choices{display:flex;gap:10px;margin:0 0 18px}
+#panel .choices button{flex:auto}
+#panel #error{color:var(--ink);font-weight:600}
+div.eventPanel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);overflow:auto;box-shadow:0 0 0 100vmax #24252150;z-index:50}
+div.eventPanel:after,div.eventPanel:before,.eventTitle:after{display:none}
+.eventTitle{position:static;font-size:1.67rem;font-weight:500;display:block;margin-bottom:12px}
+#description{min-height:106px}
+#buttons,#exitButtons{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+#event #buttons .button{margin:0;flex:1 1 120px;min-width:0}
+#dropMenu{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.dark body.noMask .eventPanel{background:var(--paper)}
+/* Travel and flight */
+body:is([data-view=world],[data-view=space]) div#outerSlider>div#main,body:is([data-view=world],[data-view=space]) div#storesContainer{display:none}
+body:is([data-view=world],[data-view=space]) div#wrapper{display:flex;justify-content:center;align-items:flex-start;padding:10px 0 0;width:100%;gap:24px}
+body[data-view=world] div#notifications{order:-1;width:200px;margin-top:10px}
+body[data-view=world] div#outerSlider>div#worldPanel{display:block;float:none;width:var(--board);height:auto;overflow:visible}
+body[data-view=world] #worldOuter{display:block}
+#worldOuter #map{box-sizing:border-box;display:block;width:100%;padding:0;white-space:nowrap;letter-spacing:0;text-align:center;font-size:calc(var(--board) / 37.5);line-height:calc(var(--board) / 62.5);border-color:var(--rule);color:var(--muted);touch-action:none}
+#map .landmark{color:var(--ink)}
+#worldOuter #bagspace-world{box-sizing:border-box;min-height:44px;height:auto;width:100%!important;display:flow-root;overflow:visible;border-color:var(--rule);margin:15px 0 8px;font-size:1rem}
+#worldOuter #bagspace-world>div{padding:11px 5px 0}
+#healthCounter,#backpackTitle,#backpackSpace{background:var(--paper);top:-13px;font-size:1.05rem}
+#healthCounter{left:50%;transform:translateX(-50%)}
+#directions{display:none}
+body:is([data-view=world],[data-view=space]) #directions{display:flex;justify-content:center;position:sticky;bottom:0;gap:10px;z-index:5;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+#directions button{display:grid;place-items:center;width:58px!important;height:48px;padding:0;touch-action:none}
+#directions button:active{background:var(--ink);color:var(--paper)}
+body[data-view=space] #tools,body[data-view=space] #notifications,body[data-view=space]:not(:has(#spacePanel)) #directions{display:none}
+body[data-view=space]:has(#spacePanel) #wrapper{width:var(--board);height:calc(var(--board) + 12px);margin:0 auto;overflow:hidden}
+body[data-view=space] div#outerSlider>div#spacePanel{display:block;top:0;left:0;width:700px;height:700px;transform:scale(var(--ratio));transform-origin:0 0}
+#starsContainer{pointer-events:none;z-index:-1}
+.dark #stars>div,.dark #starsBack>div,.dark .endGame,.dark .outro{color:black}
+.outroContainer{width:min(90%,800px)}
+.endGame{font-size:clamp(1.4rem,4vw,2rem)}
+@media(max-width:965px){
+  div#wrapper{width:92%;grid-template-columns:minmax(0,1.75fr) minmax(180px,1fr);column-gap:22px;row-gap:18px}
+  div#header{margin:0}
+  div#notifications{grid-column:1/-1;grid-row:2;max-height:7em;text-align:center;width:min(100%,580px);margin:auto;mask-image:linear-gradient(black 65%,transparent)}
+  div#notifications .notification{margin-bottom:.4em}
+  div#storesContainer{grid-column:2;grid-row:3}
+  div#locationSlider>div.current{grid-column:1;grid-row:3}
+  body[data-view=world] div#wrapper{flex-direction:column;align-items:center;gap:3px}
+  body[data-view=world] div#notifications{font-size:1rem;max-height:3.2em;width:94%;height:auto;margin-top:0}
+}
+@media(max-width:640px){
+  #tools{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+  #tools #journal{font-size:1.1rem;gap:8px}
+  #tools svg{width:22px;height:22px}
+  div#wrapper{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:20px}
+  div#header{width:100%;gap:0 19px;padding-bottom:7px}
+  div#header .headerButton{font-size:1.23rem;min-height:28px}
+  div#notifications{order:1;max-height:7.1em;font-size:1.13rem}
+  div#locationSlider>div.current{width:100%;order:2;gap:10px}
+  div#storesContainer{order:3;width:100%}
+  #roomPanel>div.button,#outsidePanel>div.button{min-width:min(142px,100%);max-width:100%}
+  #print{left:50%;transform:translateX(-56%);width:clamp(165vw,103svh,235vw);height:clamp(34svh,73vw,45svh)}
+  body.opening div#wrapper{padding-top:clamp(28px,calc(21svh - 63px),160px)}
+  .opening div#header .headerButton{font-size:clamp(2.6rem,12.2vw,4rem)}
+  .opening div#notifications{max-height:clamp(83px,17svh,160px);font-size:1.41rem;margin-bottom:3.4svh}
+  .opening div#roomPanel>div.button{min-width:178px;font-size:1.3rem}
+  .opening div#storesContainer{width:80%}
+  div:is(#buildBtns,#craftBtns,#buyBtns,#fabricateButtons){flex-basis:132px}
+  div#village,div#perks{margin-bottom:0}
+  div#storesContainer{max-width:450px}
+  #workers .workerRow,#outfitting .outfitRow{font-size:1rem}
+  .row_val>div[class*=Btn]{min-width:35px}
+}
+@media(max-height:540px){
+  #tools{padding-top:max(3px,env(safe-area-inset-top))}
+  body.opening div#wrapper{padding:4px 0 25svh}
+  .opening div#header .headerButton{font-size:2.7rem}
+  .opening div#header:after{margin-top:9px}
+  .opening div#header{margin-bottom:10px}
+  .opening div#notifications{font-size:1.15rem;margin-bottom:15px;max-height:66px}
+  .opening div#roomPanel>div.button{padding:9px 20px;font-size:1.16rem;min-width:154px}
+  body[data-view=world] #tools{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Keep the text at the top of the log fully readable, even after a reload. */
+body:not(.opening) #landscape{opacity:.63;mask-image:linear-gradient(transparent 62%,black 100%)}
+body:not(.opening) #notifications{mask-image:none}
+body:not(.opening) #notifications:has(.notification:nth-child(5)){mask-image:linear-gradient(black 75%,transparent)}
+body:not(.opening) #notifications{max-height:51svh}
+@media(max-width:965px){
+  body:not(.opening) #notifications{max-height:7em}
+  body:not(.opening) #notifications:has(.notification:nth-child(4)){mask-image:linear-gradient(black 72%,transparent)}
+  body[data-view=world] #notifications{max-height:3.1em}
+}
+#storesContainer .tooltip{right:0;left:auto}
+#roomPanel>.button:is(#stokeButton,#lightButton) .tooltip{top:100%}
+#directions button{user-select:none;-webkit-touch-callout:none}
+#worldOuter .supplyItem{overflow-wrap:anywhere}
+#worldOuter:after{clear:both;display:block;content:""}
