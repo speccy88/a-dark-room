@@ -135,38 +135,53 @@
     ctx.fillStyle=color;
     ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
   }
+  const sheets=[];
+  let renderer;
   function hearth(t,level) {
-    const x=w*.5+Math.max(w,h*4.045)*.014,y=h*.87, size=h*[0,.055,.13,.205,.27][level];
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.globalCompositeOperation='lighter';
-    const radius=h*(.19+level*.14+.025*Math.sin(t*11));
-    const glow=ctx.createRadialGradient(0,0,0,0,0,radius);
-    glow.addColorStop(0,'#ff8620bf');glow.addColorStop(.32,'#ff611542');glow.addColorStop(1,'#ff500000');
-    ctx.fillStyle=glow;ctx.fillRect(-radius,-radius,radius*2,radius*2);
-    for(let i=-3;i<=3;i++){
-      const a=i*h*.022, b=size*(1-.16*Math.abs(i))*(.94+.14*Math.sin(i*4+t*8)+.08*Math.sin(t*19+i));
-      const tip=a+Math.sin(t*5+i)*b*.19;
-      ctx.fillStyle=i%2?'#ff6709cc':'#ffb12bdf';
-      ctx.beginPath();ctx.moveTo(a-h*.023,0);
-      ctx.bezierCurveTo(a-h*.04,-b*.35,tip+h*.02,-b*.6,tip,-b);
-      ctx.bezierCurveTo(tip+h*.045,-b*.45,a+h*.042,-b*.15,a+h*.02,0);
-      ctx.fill();
+    if(renderer===undefined){
+      try {renderer=createHearth(box,art,refresh)} catch(error){console.warn(error);renderer=null}
     }
-    for(let i=0;i<level*4;i++){
+    if(renderer?.draw(t,level,w,h,dx)){
+      ctx.save();ctx.translate(dx+644*(w-2*dx)/1254,h*.88);sparks(t,level);ctx.restore();return;
+    }
+
+    // Add the baked shader's light to the original pixels on non-WebGL devices.
+    if(!sheets[level]){
+      const image=sheets[level]=new Image();
+      image.onload=refresh;
+      image.src='img/embers'+level+'.webp';
+    }
+    const sheet=sheets[level],sw=(w-2*dx)/1254;
+    ctx.save();
+    ctx.translate(dx+644*sw,275*scale);
+    if(sheet.naturalWidth){
+      const k=Math.floor(t*24)%48;
+      ctx.drawImage(art,524,126,240,176,-120*sw,-149*scale,240*sw,176*scale);
+      ctx.globalCompositeOperation='lighter';
+      ctx.drawImage(sheet,k%8*240,Math.floor(k/8)*176,240,176,-120*sw,-149*scale,240*sw,176*scale);
+    }
+    const radius=h*.8;
+    const glow=ctx.createRadialGradient(0,0,0,0,0,radius);
+    glow.addColorStop(0,'#ff802000');glow.addColorStop(.48,'#ff802024');glow.addColorStop(1,'#ff802000');
+    ctx.globalAlpha=level*.24*(.87+.1*Math.sin(t*9));
+    ctx.fillStyle=glow;ctx.fillRect(-radius,-radius,2*radius,2*radius);
+    sparks(t,level);ctx.restore();
+  }
+  function sparks(t,level){
+    const size=h*(.025+.047*level);
+    for(let i=0;i<level*3;i++){
       const p=(i*.618+t*(.39+i*.013))%1;
       ctx.globalAlpha=1-p;
-      dot(Math.sin(i*84+p*5)*h*.068,-size*p*1.95,.6+i%3*.31,'#ffac42');
+      dot(Math.sin(i*84+p*5)*h*.068,-size*p*1.95,.35+h*.0018*(i%3+1),'#ffac42');
     }
-    ctx.restore();
   }
   function paint(now) {
     const level=Number(body.dataset.fire)||0;
-    if(now-last>=40){
+    if(now-last>=(scene===0 && level && renderer ? 30 : 40)){
       last=now;
       const t=now/1000;
       ctx.clearRect(0,0,w,h);
-      if(!scene && level) hearth(t,level);
+      if(!scene && level) hearth(t,level); else renderer?.hide();
       if(scene>=10) machines(t);
       if(scene===2) {
         for (const chimney of [.25,.537,.71]) for(let k=0;k<11;k++){

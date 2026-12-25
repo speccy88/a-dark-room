@@ -6,6 +6,7 @@ function ensure(file){assert.ok(fs.statSync(file).size,file);count++;}
 const html=read('index.html');
 ensure("img/scenes.webp");
 ensure("img/events.webp");
+for(let level=1;level<=4;level++)ensure("img/embers"+level+".webp");
 for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) ensure(m[1]);
 for(const m of read('css/screen.css').matchAll(/url\(\.\.\/([^)]+)\)/g))ensure(m[1]);
 for(const path of fs.readdirSync('.',{recursive:true}).filter(p=>p.endsWith('.js')))new vm.Script(read(path),{filename:path});
