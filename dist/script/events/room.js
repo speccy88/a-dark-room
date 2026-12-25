@@ -4,6 +4,7 @@
 Events.Room = [
 	{ /* The Nomad  --  Merchant */
 		title: _('The Nomad'),
+        plate: 5,
 		isAvailable: function() {
 			return Engine.activeModule == Room && $SM.get('stores.fur', true) > 0;
 		},
@@ -191,6 +192,7 @@ Events.Room = [
 	},
 	{ /* The Beggar  --  trade fur for better good */
 		title: _('The Beggar'),
+        plate: 4,
 		isAvailable: function() {
 			return Engine.activeModule == Room && $SM.get('stores.fur');
 		},
@@ -263,6 +265,7 @@ Events.Room = [
 	},
 	{/* The Shady Builder */
 		title: _('The Shady Builder'),
+        plate: 4,
 		isAvailable: function() {
 			return Engine.activeModule == Room && $SM.get('game.buildings["hut"]', true) >= 5 && $SM.get('game.buildings["hut"]', true) < 20;
 		},
@@ -321,6 +324,7 @@ Events.Room = [
 
 	{ /* Mysterious Wanderer  --  wood gambling */
 		title: _('The Mysterious Wanderer'),
+        plate: 4,
 		isAvailable: function() {
 			return Engine.activeModule == Room && $SM.get('stores.wood');
 		},
@@ -401,6 +405,7 @@ Events.Room = [
 
 	{ /* Mysterious Wanderer  --  fur gambling */
 		title: _('The Mysterious Wanderer'),
+        plate: 4,
 		isAvailable: function() {
 			return Engine.activeModule == Room && $SM.get('stores.fur');
 		},
@@ -481,6 +486,7 @@ Events.Room = [
 
 	{ /* The Scout  --  Map Merchant */
 		title: _('The Scout'),
+        plate: 4,
 		isAvailable: function() {
 			return Engine.activeModule == Room && $SM.get('features.location.world');
 		},
@@ -524,6 +530,7 @@ Events.Room = [
 
 	{ /* The Wandering Master */
 		title: _('The Master'),
+        plate: 4,
 		isAvailable: function() {
 			return Engine.activeModule == Room && $SM.get('features.location.world');
 		},
@@ -598,6 +605,7 @@ Events.Room = [
 
 	{ /* The Sick Man */
 		title: _('The Sick Man'),
+        plate: 4,
 		isAvailable: function() {
 			return Engine.activeModule == Room && $SM.get('stores.medicine', true) > 0;
 		},

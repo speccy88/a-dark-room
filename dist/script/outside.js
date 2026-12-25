@@ -423,6 +423,7 @@ var Outside = {
 	},
 	
 	updateVillage: function(ignoreStores) {
+        document.body.dataset.settled = $SM.get('game.buildings["hut"]', true) > 0 ? "1" : "0";
 		// Creating the first worker for a building also emits a village update.
 		if (Outside.renderingVillage) return;
 		Outside.renderingVillage = true;
@@ -617,7 +618,8 @@ var Outside = {
 		Notifications.notify(Outside, _("dry brush and dead branches litter the forest floor"));
 		var gatherAmt = $SM.get('game.buildings["cart"]', true) > 0 ? 50 : 10;
 		$SM.add('stores.wood', gatherAmt);
-		AudioEngine.playSound(AudioLibrary.GATHER_WOOD);
+		window.ArtBook?.gain({wood:gatherAmt});
+        AudioEngine.playSound(AudioLibrary.GATHER_WOOD);
 	},
 	
 	checkTraps: function() {
@@ -658,7 +660,8 @@ var Outside = {
 		
 		Notifications.notify(Outside, s);
 		$SM.addM('stores', drops);
-		AudioEngine.playSound(AudioLibrary.CHECK_TRAPS);
+		window.ArtBook?.gain(drops);
+        AudioEngine.playSound(AudioLibrary.CHECK_TRAPS);
 	},
 	
 	handleStateUpdates: function(e){

@@ -5,6 +5,7 @@ Events.Encounters = [
 	/* Tier 1 */
 	{ /* Snarling Beast */
 		title: _('A Snarling Beast'),
+        plate: 6,
 		isAvailable: function() {
 			return World.getDistance() <= 10 && World.getTerrain() == World.TILE.FOREST;
 		},
@@ -233,6 +234,7 @@ Events.Encounters = [
 	},
 	{ /* Scavenger */
 	title: _('A Scavenger'),
+        plate: 7,
 		isAvailable: function() {
 			return World.getDistance() > 10 && World.getDistance() <= 20 && World.getTerrain() == World.TILE.BARRENS;
 		},
@@ -313,6 +315,7 @@ Events.Encounters = [
 	/* Tier 3*/
 	{ /* Feral Terror */
 		title: _('A Feral Terror'),
+        plate: 6,
 		isAvailable: function() {
 			return World.getDistance() > 20 && World.getTerrain() == World.TILE.FOREST;
 		},
@@ -350,6 +353,7 @@ Events.Encounters = [
 	},
 	{ /* Soldier */
 	title: _('A Soldier'),
+        plate: 7,
 		isAvailable: function() {
 			return World.getDistance() > 20 && World.getTerrain() == World.TILE.BARRENS;
 		},

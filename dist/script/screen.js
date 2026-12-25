@@ -58,6 +58,7 @@ const ScreenUI = (() => {
   function close() { el('panel').close(); }
   function history() {
     show(journal, '');
+    window.ArtBook?.album(el('panelBody'));
     ui.history.forEach(msg => {
       const p = document.createElement('p');
       p.textContent = msg;
@@ -68,7 +69,8 @@ const ScreenUI = (() => {
     show(settings, [
       '<label class="option">'+tr('Language','Langue')+'<select id="language"></select></label>',
       '<label class="option">'+tr('Double speed','Vitesse double')+'<input type="checkbox" id="speed"></label>',
-      '<label class="option">'+tr('Forest illustration','Illustration de la forêt')+'<input type="checkbox" id="art"></label>',
+      '<label class="option">'+tr('Scene illustrations','Illustrations des lieux')+'<input type="checkbox" id="art"></label>',
+      '<label class="option">'+tr('Animations','Animations')+'<input type="checkbox" id="motion"></label>',
       '<button class="option" id="manage">'+tr('Export or import save','Exporter ou importer une sauvegarde')+'</button>',
       '<button class="option" id="restart">'+tr('Restart game','Recommencer la partie')+'</button>',
       '<footer>A Dark Room · <a target="_blank" rel="noopener" href="https://www.doublespeakgames.com">Doublespeak Games</a><br>',
@@ -85,6 +87,11 @@ const ScreenUI = (() => {
     };
     el('speed').checked = Engine.options.doubleTime;
     el('speed').onchange = Engine.triggerHyperMode;
+    el('motion').checked = !document.body.classList.contains('still');
+    el('motion').onchange = e => {
+      document.body.classList.toggle('still', !e.target.checked);
+      setPreference('sceneMotion',e.target.checked?'1':'0');
+    };
     el('art').checked = !document.body.classList.contains('plain');
     el('art').onchange = e => {
       document.body.classList.toggle('plain',!e.target.checked);
@@ -194,6 +201,7 @@ const ScreenUI = (() => {
     window.addEventListener('blur',()=>{Space.up = Space.down = Space.left = Space.right = false;});
   }
   ui.init = () => {
+    document.body.classList.toggle('still',getPreference('sceneMotion')==='0');
     document.body.classList.toggle('plain',getPreference('showScene')==='0');
     el('notifications').setAttribute('aria-live','polite');
     el('journal').onclick = history;

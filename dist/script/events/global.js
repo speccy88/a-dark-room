@@ -4,6 +4,7 @@
 Events.Global = [
 	{ /* The Thief */
 		title: _('The Thief'),
+        plate: 4,
 		isAvailable: function() {
 			return (Engine.activeModule == Room || Engine.activeModule == Outside) && $SM.get('game.thieves') == 1;
 		},

@@ -91,6 +91,7 @@ Events.Setpieces = {
 	},
 	"cave": { /* Cave */
 		title: _('A Damp Cave'),
+        plate: 8,
 		scenes: {
 			'start': {
 				text: [
@@ -523,6 +524,7 @@ Events.Setpieces = {
 	},
 	"town": { /* Town */
 		title: _('A Deserted Town'),
+        plate: 9,
 		scenes: {
 			'start': {
 				text: [
@@ -1241,6 +1243,7 @@ Events.Setpieces = {
 	},
 	"city": { /* City */
 		title: _('A Ruined City'),
+        plate: 9,
 		scenes: {
 			'start': {
 				text: [
@@ -3109,6 +3112,7 @@ Events.Setpieces = {
 	},
 	"borehole": { /* Admiring a huge borehole */
 		title: _('A Huge Borehole'),
+        plate: 8,
 		scenes: {
 			'start': {
 				text: [
@@ -3139,6 +3143,7 @@ Events.Setpieces = {
 	},
 	"ship": { /* Finding a way off this rock */
 		title: _('A Crashed Ship'),
+        plate: 10,
 		scenes: {
 			'start': {
 				onLoad: function() {
@@ -3163,6 +3168,7 @@ Events.Setpieces = {
 	},
 	"sulphurmine": { /* Clearing the Sulphur Mine */
 		title: _('The Sulphur Mine'),
+        plate: 8,
 		scenes: {
 			'start': {
 				text: [
@@ -3313,6 +3319,7 @@ Events.Setpieces = {
 	},
 	"coalmine": { /* Clearing the Coal Mine */
 		title: _('The Coal Mine'),
+        plate: 8,
 		scenes: {
 			'start': {
 				text: [
@@ -3456,6 +3463,7 @@ Events.Setpieces = {
 	},
 	"ironmine": { /* Clearing the Iron Mine */
 		title: _('The Iron Mine'),
+        plate: 8,
 		scenes: {
 			'start': {
 				text: [
@@ -3534,6 +3542,7 @@ Events.Setpieces = {
 	
 	"cache": { /* Cache - contains some of supplies from previous game */
 		title: _('A Destroyed Village'),
+        plate: 9,
 		scenes: {
 			'start': {
 				text: [

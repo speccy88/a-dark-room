@@ -635,6 +635,7 @@ var Events = {
 					msg = (shielded ? '+' : '-') + dmg;
 					enemyHp = Math.min(maxHp, Math.max(0, enemyHp + (shielded ? dmg : -dmg)));
 					enemy.data('hp', enemyHp);
+                    if (!shielded && dmg>0) window.ArtBook?.impact(enemy[0]);
 					if(fighter.attr('id') == 'enemy') {
 						World.setHp(enemyHp);
 						Events.setHeal();
@@ -1093,10 +1094,12 @@ var Events = {
 			.data('refname',chara);
 		$('<div>').addClass('label').text(_(chara)).appendTo(fighter);
 		$('<div>').addClass('hp').text(hp+'/'+maxhp).appendTo(fighter);
-		return fighter;
+		fighter[0].style.setProperty('--life',hp/maxhp);
+        return fighter;
 	},
 
 	updateFighterDiv: function(fighter) {
+        if (fighter.length) fighter[0].style.setProperty('--life',Math.max(0,fighter.data('hp')/fighter.data('maxHp')));
 		$('.hp', fighter).text(fighter.data('hp') + '/' + fighter.data('maxHp'));
 		const status = fighter.data('status');
 		const hasStatus = status && status !== 'none';
@@ -1401,6 +1404,7 @@ var Events = {
 		$('<div>').addClass('eventTitle').text(Events.activeEvent().title).appendTo(Events.eventPanel());
 		$('<div>').attr('id', 'description').appendTo(Events.eventPanel());
 		$('<div>').attr('id', 'buttons').appendTo(Events.eventPanel());
+		if (event.plate) window.ArtBook?.illustrate(event.plate, event.eventPanel[0]);
 		Events.loadScene('start');
 		$('div#wrapper').append(Events.eventPanel());
 		Events.eventPanel().animate({opacity: 1}, Events._PANEL_FADE, 'linear');
