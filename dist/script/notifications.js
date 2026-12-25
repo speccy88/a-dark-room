@@ -50,6 +50,8 @@ var Notifications = {
 
 	printMessage: function(t) {
 		ScreenUI.record(t);
+        const latest = document.querySelector("#notifications .notification");
+        if (latest && latest.textContent === t) return;
 		var text = $('<div>').addClass('notification').css('opacity', '0').text(t).prependTo('div#notifications');
 		text.animate({opacity: 1}, 500, 'linear', function() {
 			// Do this every time we add a new message, this way we never have a large backlog to iterate through. Keeps things faster.

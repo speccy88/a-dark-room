@@ -21,17 +21,6 @@ svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;str
 #tools button[aria-pressed=true] .off,#tools button[aria-pressed=false] .on{display:none}
 div#saveNotify{pointer-events:none;top:6px;left:50%;right:auto;transform:translateX(-50%);font-size:1rem;background:var(--paper);color:var(--ink)}
 div#saveNotify.warning{opacity:1;z-index:3}
-#landscape{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;mix-blend-mode:multiply;mask-image:linear-gradient(transparent 5%,black 30%)}
-#print{position:absolute;bottom:0;left:50%;width:max(100%,112svh);height:clamp(40svh,35.7vw,66svh);transform:translateX(-50%);background:url(../img/forest.png) center bottom / 100% 100% no-repeat;mask-image:linear-gradient(transparent,black 15%)}
-#print i{position:absolute;left:58.88%;top:76.4%;width:1.45%;height:4.45%;background:#ffbf66;box-shadow:0 0 10px 3px #fca447,0 0 28px 10px #ffb76077;opacity:0;transition:opacity 1.8s}
-body[data-fire="1"] #print i{opacity:.28}
-body[data-fire="2"] #print i{opacity:.64}
-body[data-fire="3"] #print i,body[data-fire="4"] #print i{opacity:1}
-.dark #landscape{mix-blend-mode:screen}
-.dark #print{filter:invert(1) brightness(.64)}
-.dark #print i{filter:invert(1) brightness(1.3)}
-body.plain #landscape,body:is([data-view=world],[data-view=space]) #landscape{display:none}
-body:not(.opening) #landscape{position:fixed;opacity:.26;mask-image:linear-gradient(transparent 60%,black 100%)}
 /* Locations */
 div#wrapper{position:relative;display:grid;width:min(1160px,92%);gap:20px clamp(20px,3.4vw,54px);padding:3svh 0 10svh;grid-template-columns:minmax(185px,1fr) minmax(300px,2fr) minmax(185px,1fr);align-items:start;box-sizing:border-box}
 div#content,div#outerSlider,div#outerSlider>div#main,div#locationSlider{display:contents}
@@ -186,7 +175,6 @@ body[data-view=space] div#outerSlider>div#spacePanel{display:block;top:0;left:0;
   div#locationSlider>div.current{width:100%;order:2;gap:10px}
   div#storesContainer{order:3;width:100%}
   #roomPanel>div.button,#outsidePanel>div.button{min-width:min(142px,100%);max-width:100%}
-  #print{left:50%;transform:translateX(-56%);width:clamp(165vw,103svh,235vw);height:clamp(34svh,73vw,45svh)}
   body.opening div#wrapper{padding-top:clamp(28px,calc(21svh - 63px),160px)}
   .opening div#header .headerButton{font-size:clamp(2.6rem,12.2vw,4rem)}
   .opening div#notifications{max-height:clamp(83px,17svh,160px);font-size:1.41rem;margin-bottom:3.4svh}
@@ -210,7 +198,6 @@ body[data-view=space] div#outerSlider>div#spacePanel{display:block;top:0;left:0;
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Keep the text at the top of the log fully readable, even after a reload. */
-body:not(.opening) #landscape{opacity:.63;mask-image:linear-gradient(transparent 62%,black 100%)}
 body:not(.opening) #notifications{mask-image:none}
 body:not(.opening) #notifications:has(.notification:nth-child(5)){mask-image:linear-gradient(black 75%,transparent)}
 body:not(.opening) #notifications{max-height:51svh}
@@ -230,7 +217,6 @@ body:not(.opening) #notifications{max-height:51svh}
 #scene canvas{position:absolute;inset:0;width:100%;height:100%;mask-image:linear-gradient(transparent,#000 8% 92%,transparent)}
 body.opening #scene{width:min(96%,122svh,1050px);height:min(28svh,36vw,255px);margin-top:clamp(10px,2vh,26px)}
 body.opening:not(.plain) div#wrapper{padding-top:clamp(12px,3svh,40px);padding-bottom:18svh}
-body.opening:not(.plain) #landscape{mask-image:linear-gradient(transparent 70%,black 97%)}
 body.plain #scene,body:not(:is([data-view=room],[data-view=outside],[data-view=path])) #scene{display:none}
 @media(max-height:520px){body #scene,body.opening #scene{height:19svh;margin-top:0}}
 @media(prefers-reduced-motion:no-preference){
@@ -259,4 +245,39 @@ body:not(.still) #fight .fighter:after{transition:background .2s}
 body:not(.still) .eventArt{animation:sceneIn .5s ease-out}
 body:not(.still) .gain{animation:gather 1.9s ease-out forwards}
 @keyframes gather{0%{opacity:0;bottom:4%}20%,70%{opacity:1}100%{opacity:0;bottom:40%}}
+}
+
+/* Keep only the current location visible during play. */
+body:has(.eventPanel .eventArt) #scene,body:has(#panel[open] .album) #scene{visibility:hidden}
+body:not(.opening):is([data-view=room],[data-view=outside],[data-view=path],[data-view=ship],[data-view=fabricator]) div#wrapper{padding-block:14px max(16px,env(safe-area-inset-bottom))}
+@media(max-width:640px){
+  body:is([data-view=outside],[data-view=room],[data-view=path],[data-view=ship],[data-view=fabricator]) #tools{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
+  body:is([data-view=outside],[data-view=room],[data-view=path],[data-view=ship],[data-view=fabricator]) #scene{width:100%;height:clamp(95px,18svh,40vw);margin:0;mask:none}
+  body.opening[data-view=room] #scene,body[data-view=outside]:not(:has(#trapsButton)):not([data-settled="1"]) #scene,
+  body[data-view=room]:not(:has(#buildBtns,#buyBtns,#craftBtns)) #scene{height:min(40svh,80vw)}
+  #scene canvas{mask:none}
+  body:not(.opening):is([data-view=room],[data-view=outside],[data-view=path],[data-view=ship],[data-view=fabricator]) div#wrapper{padding-top:4px;gap:14px}
+  body:not(.opening) div#header{padding:0;gap:0 14px;justify-content:space-evenly}
+  body:not(.opening) div#header .headerButton{display:grid;place-items:center;box-sizing:border-box;min-height:44px;font-size:clamp(1.02rem,4.7vw,1.22rem);padding:7px 2px}
+  body:not(.opening) div#header .headerButton.selected:before{bottom:-1px;height:2px}
+  body:not(.opening):is([data-view=room],[data-view=outside],[data-view=path],[data-view=ship],[data-view=fabricator]) div#notifications{max-height:4.4em;mask:none;overflow:auto;line-height:1.32;font-size:1.08rem}
+  body:not(.opening):not([data-view=world]) div#notifications .notification{margin:0 0 3px}
+  body:not(.opening):not([data-view=world]) div#notifications .notification:nth-child(n+3){display:none}
+  body:not(.opening) #outsidePanel>div.button{order:-1;flex:1 1 42%;min-height:48px;padding:12px 6px}
+  body:not(.opening) #outsidePanel>div#gatherButton:not(.disabled){background:var(--ink);color:var(--paper)}
+  body:not(.opening) #roomPanel>div:is(#stokeButton,#lightButton){flex-basis:100%;min-height:48px}
+  body:not(.opening) #storesContainer{max-width:none}
+  body:not(.opening) div#stores{padding:12px 10px 9px;margin:9px 0 16px;border-width:1px 0;font-size:1.08rem}
+  body:not(.opening) #resources:has(.storeRow:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:3px}
+  #resources .storeRow{min-width:0;overflow-wrap:anywhere}
+  #resources .storeRow .row_val{font-weight:600}
+  body.opening:not(.plain) div#wrapper{padding-bottom:24px}
+}
+@media(max-width:640px) and (max-height:520px){
+  body:is([data-view=room],[data-view=outside],[data-view=path],[data-view=ship],[data-view=fabricator]) div#scene{height:20svh!important}
+}
+@media(max-width:640px){
+  body:not(.opening) div#header:has(.headerButton:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+  body:not(.opening) #roomPanel:has(#buildBtns,#buyBtns,#craftBtns):before{display:none}
+  body[data-view=outside]:not(:has(#trapsButton)):not([data-settled="1"]) div#wrapper{gap:clamp(14px,2.5svh,24px)}
 }

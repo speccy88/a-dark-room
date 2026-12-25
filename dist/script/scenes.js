@@ -125,7 +125,7 @@
     const [left,top,sw,height]=scene>=10?crop(scene):[0,strips[scene][0],art.width,strips[scene][1]-strips[scene][0]];
     scale = h/height;
     const width = Math.max(w,sw*scale);
-    dx = (w-width)*(scene===3?.24:.5);
+    dx = (w-width)*(scene===3 ? .24 : scene===1 ? .6 : .5);
     dy = 0;
     back.getContext('2d').drawImage(scene>=10?plates:art,left,top,sw,height,dx,dy,width,h);
     last = -100;
