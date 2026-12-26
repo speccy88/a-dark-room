@@ -11,7 +11,7 @@ function createHearth(box, art, invalidate) {
     precision highp float;
     varying vec2 uv;
     uniform sampler2D room;
-    uniform float t,level;
+    uniform float t,level,surge,kindle;
     float hash(vec2 p){
       vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
       a+=dot(a,a.yzx+33.33);
@@ -40,7 +40,7 @@ function createHearth(box, art, invalidate) {
       float x=p.x,y=p.y;
       float power=level*.25;
       float pulse=.78+.32*noise(vec2(t*7.,5.))+.12*noise(vec2(t*16.,1.));
-      float warmth=power*pulse;
+      float warmth=(power+.77*surge)*pulse*kindle;
       float r=length(vec2(x,y-18.));
       float arch=1.-smoothstep(125.,139.,y+.0029*x*x);
       float mask=arch*(1.-smoothstep(87.,106.,abs(x)))*smoothstep(-10.,1.,y);
@@ -55,12 +55,17 @@ function createHearth(box, art, invalidate) {
         float lift=smoothstep(0.,105.,y);
         c=texture2D(room,tex+vec2(bend,f-.5)*.003*lift*warmth*mask).rgb;
         float ht=level<1.5?8.:level<2.5?55.:level<3.5?99.:138.;
+        // A draught lifts and widens the flames from the fuel bed, even at max heat.
+        ht=mix(6.,ht+surge*55.,kindle);
+        float draft=surge*(1.-.45*lift);
         vec2 q=p+vec2((bend*56.+(f-.5)*16.)*(.24+lift),0.);
-        float width=.48+.44*power;
+        float width=(.48+.44*power+.44*draft)*(.5+.5*kindle);
         float fuel=max(plume(q,-43.,15.*width,ht*.62,1.),plume(q,40.,17.*width,ht*.72,8.));
         fuel=max(fuel,plume(q,-12.,22.*width,ht*1.12,12.));
         fuel=max(fuel,plume(q,14.,15.*width,ht*.84,22.));
-        float heat=fuel+(f-.52)*1.31+(fine-.5)*.14;
+        float tongues=max(plume(q,-64.,13.*width,ht*.54,4.),plume(q,59.,11.*width,ht*.67,16.));
+        fuel=max(fuel,tongues-2.*(1.-draft));
+        float heat=fuel+(f-.52)*1.31+(fine-.5)*.14+.17*draft;
         // Foreground logs remain dark against the flame, with thin incandescent edges.
         float d=min(stick(p,vec2(-38.,-1.),vec2(14.,53.)),stick(p,vec2(7.,35.),vec2(58.,1.)));
         d=min(d,stick(p,vec2(-70.,6.),vec2(-13.,31.)));
@@ -73,9 +78,9 @@ function createHearth(box, art, invalidate) {
         float coals=(1.-smoothstep(3.,15.,abs(y-3.+4.*bend)))*(1.-smoothstep(48.,81.,abs(x)));
         float charred=swirl(p*.29);
         float edge=exp(-abs(d-6.)*.62)*smoothstep(.28,.68,charred);
-        c+=vec3(1.,.19,.016)*(coals*(.16+1.75*smoothstep(.4,.78,charred+.12*f))+edge*.7)*pulse*mask*(.24+.76*power);
-        c+=vec3(.75,.18,.015)*exp(-abs(heat)*4.)*opacity*mask*power*step(1.5,level);
-        c=mix(c,flame,fire*mask*smoothstep(1.,1.8,level));
+        c+=vec3(1.,.19,.016)*(coals*(.16+1.75*smoothstep(.4,.78,charred+.12*f))+edge*.7)*pulse*mask*(.24+.76*power+surge);
+        c+=vec3(.75,.18,.015)*exp(-abs(heat)*4.)*opacity*mask*power*kindle*step(1.5,level);
+        c=mix(c,flame,fire*mask*kindle*smoothstep(1.,1.8,level));
         c+=vec3(.14,.17,.22)*lift*max(0.,f-.42)*mask*(1.-power*.6);
       }
       // Warm reflected light falls off across the stone surround and floor.
@@ -91,7 +96,7 @@ function createHearth(box, art, invalidate) {
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
     return s;
   }
-  let time,intensity,ready=false;
+  let time,intensity,boost,ignition,ready=false;
   function init(){
     const prog=gl.createProgram();
     gl.attachShader(prog,shader(gl.VERTEX_SHADER,vert));
@@ -108,6 +113,7 @@ function createHearth(box, art, invalidate) {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,art);
     time=gl.getUniformLocation(prog,'t');intensity=gl.getUniformLocation(prog,'level');
+    boost=gl.getUniformLocation(prog,'surge');ignition=gl.getUniformLocation(prog,'kindle');
     ready=true;
   }
   init();
@@ -117,7 +123,7 @@ function createHearth(box, art, invalidate) {
   canvas.addEventListener('webglcontextrestored',()=>{init();invalidate()});
   return {
     hide(){canvas.hidden=true},
-    draw(t,level,w,h,dx){
+    draw(t,level,w,h,dx,surge=0,kindle=1){
       if(!ready)return false;
       const sw=(w-2*dx)/1254, width=620*sw;
       const ratio=Math.min(2,devicePixelRatio,400/h);
@@ -128,6 +134,7 @@ function createHearth(box, art, invalidate) {
       canvas.hidden=false;
       canvas.style.width=width+'px';canvas.style.left=dx+334*sw+'px';
       gl.uniform1f(time,t);gl.uniform1f(intensity,level);
+      gl.uniform1f(boost,surge);gl.uniform1f(ignition,kindle);
       gl.drawArrays(gl.TRIANGLES,0,3);
       return true;
     }

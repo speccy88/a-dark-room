@@ -38,3 +38,28 @@ assert.equal(globals.Base64.decode(globals.Base64.encode(sample)),sample);
 assert.equal(Object.keys(globals.langs).length,26);
 assert.equal(Object.keys(globals.AudioLibrary).length,86);
 console.log('Verified',count,'asset references, including 26 language choices and 86 audio tracks. State and save checks passed.');
+
+// Check the actual action handlers, including stokes at maximum heat.
+const events=[];
+const game={
+  _ : text=>text, $:()=>null, $SM:sm, AudioLibrary:globals.AudioLibrary,
+  AudioEngine:{playSound(){}},Notifications:{notify(){}},Button:{clearCooldown(){}},
+  document:{dispatchEvent(e){ events.push([e.type,e.detail]); }},
+  CustomEvent:class{constructor(type,{detail}){this.type=type;this.detail=detail;}}
+};
+vm.runInNewContext(read('script/room.js'), game);
+game.Room.onFireChange=()=>{};
+sm.set('stores.wood',4);
+game.Room.lightFire();
+assert.equal(events.length,0);
+sm.set('stores.wood',7);
+game.Room.lightFire();
+assert.equal(sm.get('game.fire.value'),3);
+game.Room.stokeFire();
+assert.equal(sm.get('game.fire.value'),4);
+game.Room.stokeFire();
+assert.equal(sm.get('game.fire.value'),4);
+assert.equal(sm.get('stores.wood'),0);
+game.Room.stokeFire();
+assert.deepEqual(events,[['hearth:action','ignite'],['hearth:action','stoke'],['hearth:action','stoke']]);
+console.log('Ignition, stoke, maximum heat and wood shortage checks passed.');

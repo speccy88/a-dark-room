@@ -686,6 +686,7 @@ var Room = {
 		$SM.set('game.fire', Room.FireEnum.Burning);
 		AudioEngine.playSound(AudioLibrary.LIGHT_FIRE);
 		Room.onFireChange();
+		document.dispatchEvent(new CustomEvent("hearth:action", {detail: "ignite"}));
 	},
 
 	stokeFire: function () {
@@ -703,6 +704,7 @@ var Room = {
 		}
 		AudioEngine.playSound(AudioLibrary.STOKE_FIRE);
 		Room.onFireChange();
+		document.dispatchEvent(new CustomEvent("hearth:action", {detail: "stoke"}));
 	},
 
 	onFireChange: function () {
